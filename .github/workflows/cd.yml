@@ -1,0 +1,83 @@
+
+name: Wisecow CD
+
+on:
+  workflow_run:
+    workflows:
+      - Wisecow CI
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: wisecow-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Amazon EKS
+
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == 'AryanV5314/Wisecow_App'
+
+    runs-on: ubuntu-latest
+
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EKS_CLUSTER_NAME: ${{ vars.EKS_CLUSTER_NAME }}
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Checkout Successful CI Commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Configure AWS Credentials Using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Verify AWS Identity
+        run: |
+          aws sts get-caller-identity
+
+      - name: Configure EKS Access
+        run: |
+          aws eks update-kubeconfig \
+            --region "$AWS_REGION" \
+            --name "$EKS_CLUSTER_NAME"
+
+      - name: Deploy Wisecow Namespace
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+
+      - name: Deploy Wisecow Application
+        run: |
+          kubectl apply -f k8s/deployment.yml
+
+      - name: Update Wisecow Image
+        run: |
+          kubectl set image deployment/wisecow \
+            wisecow=aryanvaishnani5341/wisecow:${IMAGE_TAG} \
+            -n wisecow
+
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/wisecow \
+            -n wisecow \
+            --timeout=180s
+
+      - name: Display Deployment Status
+        run: |
+          kubectl get deployments -n wisecow
+          kubectl get pods -n wisecow
