@@ -32,3 +32,8 @@ output "eks_node_role_arn" {
   description = "Worker-node IAM role ARN"
   value       = data.aws_iam_role.eks_node.arn
 }
+
+output "load_balancer_dns_name" {
+  description = "Public DNS name of the Wisecow load balancer"
+  value       = aws_lb.wisecow.dns_name
+}
