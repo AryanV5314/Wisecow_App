@@ -64,6 +64,7 @@ jobs:
       - name: Deploy Wisecow Application
         run: |
           kubectl apply -f k8s/deployment.yml
+          kubectl apply -f k8s/service.yml
 
       - name: Update Wisecow Image
         run: |
@@ -81,3 +82,4 @@ jobs:
         run: |
           kubectl get deployments -n wisecow
           kubectl get pods -n wisecow
+          kubectl get service wisecow-service -n wisecow

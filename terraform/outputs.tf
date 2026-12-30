@@ -1,41 +1,31 @@
 output "vpc_id" {
   description = "Wisecow VPC ID"
-  value       = module.vpc.vpc_id
+  value       = aws_vpc.this.id
 }
 
 output "public_subnet_ids" {
   description = "Public subnet IDs"
-  value       = module.vpc.public_subnets
-}
-
-output "private_subnet_ids" {
-  description = "Private subnet IDs"
-  value       = module.vpc.private_subnets
-}
-
-output "nat_gateway_public_ips" {
-  description = "NAT Gateway public IP addresses"
-  value       = module.vpc.nat_public_ips
+  value       = aws_subnet.public[*].id
 }
 
 output "eks_cluster_name" {
   description = "EKS cluster name"
-  value       = module.eks.cluster_name
+  value       = aws_eks_cluster.this.name
 }
 
 output "eks_cluster_endpoint" {
   description = "EKS API endpoint"
-  value       = module.eks.cluster_endpoint
+  value       = aws_eks_cluster.this.endpoint
 }
 
 output "eks_cluster_version" {
   description = "EKS Kubernetes version"
-  value       = module.eks.cluster_version
+  value       = aws_eks_cluster.this.version
 }
 
 output "eks_cluster_arn" {
   description = "EKS cluster ARN"
-  value       = module.eks.cluster_arn
+  value       = aws_eks_cluster.this.arn
 }
 
 output "eks_node_role_arn" {

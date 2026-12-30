@@ -55,17 +55,17 @@ variable "node_instance_types" {
 variable "node_desired_size" {
   description = "Desired worker-node count"
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "node_min_size" {
   description = "Minimum worker-node count"
   type        = number
-  default     = 2
+  default     = 1
 }
 
 variable "node_max_size" {
   description = "Maximum worker-node count"
   type        = number
-  default     = 3
+  default     = 2
 }
